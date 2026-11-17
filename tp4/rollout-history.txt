@@ -1,0 +1,21 @@
+# Sortie de "kubectl rollout history deployment/whoami" (TP 4, 17/11/2026)
+
+# 1) Apres la mise a jour vers traefik/whoami:v1.11
+PS C:\Users\Phos10\Projects\k8s-tp> kubectl rollout history deployment/whoami
+deployment.apps/whoami
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+# 2) Apres l'image inexistante (v9.99) puis "kubectl rollout undo"
+#    La revision 2 (v1.11) est reactivee sous le numero 4.
+PS C:\Users\Phos10\Projects\k8s-tp> kubectl rollout history deployment/whoami
+deployment.apps/whoami
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+
+# Revisions : 1 = v1.10 (ReplicaSet whoami-57487f77f)
+#             3 = v9.99 (ReplicaSet whoami-86d567c94d, ErrImagePull)
+#             4 = v1.11 (ReplicaSet whoami-c66799bf6, ancienne revision 2)

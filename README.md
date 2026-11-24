@@ -10,6 +10,7 @@ Comptes rendus des TP Kubernetes du module **Virtualisation, Cloud & DevOps**
 | TP | Sujet | Dossier |
 |----|-------|---------|
 | TP 4 | Cluster multi-nœuds avec kind : Pod, Deployment, Service, rolling update et rollback | [`tp4/`](tp4/) |
+| TP 5 | Configuration et données persistantes : Namespaces, ConfigMap, Secret, PVC, StatefulSet | [`tp5/`](tp5/) |
 
 ## TP 4 — Cluster kind
 
@@ -47,3 +48,20 @@ kubectl rollout undo deployment/whoami
 # nettoyage
 kind delete cluster --name tp-k8s
 ```
+
+## TP 5 — Configuration et données persistantes
+
+Objectifs : isoler des environnements avec les Namespaces, sortir la
+configuration de l'image (ConfigMap, Secret), faire survivre les données d'une
+base au redémarrage de ses Pods (PVC, StatefulSet).
+
+| Fichier | Description |
+|---------|-------------|
+| [`web-config.yaml`](tp5/web-config.yaml) | ConfigMap `web-config` de l'environnement dev |
+| [`web-config-prod.yaml`](tp5/web-config-prod.yaml) | ConfigMap de même nom pour prod |
+| [`nginx.yaml`](tp5/nginx.yaml) | Deployment `web` (nginx) et Service, appliqués dans dev et prod |
+| [`postgres.yaml`](tp5/postgres.yaml) | Service headless et StatefulSet PostgreSQL avec PVC de 1 Gi |
+| [`quota-dev.yaml`](tp5/quota-dev.yaml) | ResourceQuota : 4 Pods maximum dans dev (défi) |
+| [`El Afifi Youssef - TP5 Kubernetes configuration.pdf`](<tp5/El Afifi Youssef - TP5 Kubernetes configuration.pdf>) | Compte rendu : preuve de persistance, réponses aux questions et au défi |
+
+Le Secret `db-cred` n'est pas versionné : il est créé par `kubectl create secret`.

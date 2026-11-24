@@ -1,0 +1,8 @@
+# quota-dev.yaml : defi, 4 Pods maximum dans dev
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: pods-max
+spec:
+  hard:
+    pods: "4"

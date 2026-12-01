@@ -11,6 +11,7 @@ Comptes rendus des TP Kubernetes du module **Virtualisation, Cloud & DevOps**
 |----|-------|---------|
 | TP 4 | Cluster multi-nœuds avec kind : Pod, Deployment, Service, rolling update et rollback | [`tp4/`](tp4/) |
 | TP 5 | Configuration et données persistantes : Namespaces, ConfigMap, Secret, PVC, StatefulSet | [`tp5/`](tp5/) |
+| TP 6 | Application 3-tiers prête pour la production : sondes, ressources, Gateway API, HPA, canary | [`tp6/`](tp6/) |
 
 ## TP 4 — Cluster kind
 
@@ -65,3 +66,24 @@ base au redémarrage de ses Pods (PVC, StatefulSet).
 | [`El Afifi Youssef - TP5 Kubernetes configuration.pdf`](<tp5/El Afifi Youssef - TP5 Kubernetes configuration.pdf>) | Compte rendu : preuve de persistance, réponses aux questions et au défi |
 
 Le Secret `db-cred` n'est pas versionné : il est créé par `kubectl create secret`.
+
+## TP 6 — Application 3-tiers prête pour la production
+
+Application composée d'un frontend NGINX, d'une API Flask et de la base
+PostgreSQL du TP 5, avec sondes de santé, requêtes et limites de ressources,
+entrée par la Gateway API (Envoy Gateway), autoscaling horizontal (HPA) et
+déploiement canary 90/10.
+
+| Fichier | Description |
+|---------|-------------|
+| [`api/app.py`](tp6/api/app.py) | API Flask : `/api/health`, `/api/visites`, `/api/cpu` |
+| [`api/Dockerfile`](tp6/api/Dockerfile) | Image `ensah/api` (python 3.12, gunicorn, utilisateur non root) |
+| [`api.yaml`](tp6/api.yaml) | Deployment (2 répliques, sondes, ressources) et Service de l'API |
+| [`frontend.yaml`](tp6/frontend.yaml) | ConfigMap HTML, Deployment et Service du frontend |
+| [`gateway.yaml`](tp6/gateway.yaml) | GatewayClass, Gateway et HTTPRoute (`/api` vers l'API, `/` vers le frontend) |
+| [`api-v2.yaml`](tp6/api-v2.yaml) | Version 2.0 de l'API pour le canary |
+| [`gateway-canary.yaml`](tp6/gateway-canary.yaml) | HTTPRoute avec poids 90/10 entre `api` et `api-v2` |
+| [`El Afifi Youssef - TP6 Kubernetes application 3-tiers.pdf`](<tp6/El Afifi Youssef - TP6 Kubernetes application 3-tiers.pdf>) | Compte rendu : captures, réponses aux questions et au défi |
+
+La base de données et le Secret `db-cred` viennent du TP 5 (namespace `dev`) ;
+aucun Secret n'est versionné.

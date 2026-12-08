@@ -12,6 +12,7 @@ Comptes rendus des TP Kubernetes du module **Virtualisation, Cloud & DevOps**
 | TP 4 | Cluster multi-nœuds avec kind : Pod, Deployment, Service, rolling update et rollback | [`tp4/`](tp4/) |
 | TP 5 | Configuration et données persistantes : Namespaces, ConfigMap, Secret, PVC, StatefulSet | [`tp5/`](tp5/) |
 | TP 6 | Application 3-tiers prête pour la production : sondes, ressources, Gateway API, HPA, canary | [`tp6/`](tp6/) |
+| TP 7 | Packaging Helm et sécurité : chart par environnement, RBAC, Pod Security, NetworkPolicies | [`tp7/`](tp7/) |
 
 ## TP 4 — Cluster kind
 
@@ -87,3 +88,25 @@ déploiement canary 90/10.
 
 La base de données et le Secret `db-cred` viennent du TP 5 (namespace `dev`) ;
 aucun Secret n'est versionné.
+
+## TP 7 — Packaging Helm et sécurité
+
+L'application du TP 6 devient un chart Helm installé en `dev` et en `prod`
+avec des valeurs différentes, puis elle est sécurisée : compte de service en
+lecture seule (RBAC), conteneurs non privilégiés acceptés par Pod Security
+Admission `restricted`, et NetworkPolicies qui ne laissent passer que le flux
+Gateway → frontend/API → PostgreSQL.
+
+| Fichier | Description |
+|---------|-------------|
+| [`ensah-app/`](tp7/ensah-app/) | Chart Helm : modèles `api`, `frontend`, `postgres`, `httproute`, `values.yaml` |
+| [`ensah-app/values.schema.json`](tp7/ensah-app/values.schema.json) | Défi : refuse `api.replicas` < 1 et un tag d'image vide |
+| [`values-dev.yaml`](tp7/values-dev.yaml) | dev : 1 réplique, 1 Gi, `dev.ensah.local` |
+| [`values-prod.yaml`](tp7/values-prod.yaml) | prod : 3 répliques API, 5 Gi, limites plus hautes, `prod.ensah.local` |
+| [`gateway.yaml`](tp7/gateway.yaml) | GatewayClass et Gateway partagées (routes acceptées depuis tous les namespaces) |
+| [`rbac-lecteur.yaml`](tp7/rbac-lecteur.yaml) | ServiceAccount `lecteur`, Role `lecture-pods` et RoleBinding |
+| [`netpol-default-deny.yaml`](tp7/netpol-default-deny.yaml) | Refus par défaut du trafic entrant dans `dev` |
+| [`netpol-app.yaml`](tp7/netpol-app.yaml) | PostgreSQL ouvert à l'API seulement ; API et frontend ouverts à la Gateway seulement |
+| [`El Afifi Youssef - TP7 Kubernetes Helm et securite.pdf`](<tp7/El Afifi Youssef - TP7 Kubernetes Helm et securite.pdf>) | Compte rendu : sorties `auth can-i`, captures, réponses et défi |
+
+Le Secret `db-cred` de chaque namespace est créé à la main et n'est pas versionné.

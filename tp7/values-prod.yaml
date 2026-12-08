@@ -1,0 +1,15 @@
+# Environment prod: 3 replicas, 5Gi of storage, higher limits
+api:
+  replicas: 3
+  resources:
+    requests: { cpu: 200m, memory: 256Mi }
+    limits: { cpu: "1", memory: 512Mi }
+
+frontend:
+  replicas: 2
+
+postgres:
+  storage: 5Gi
+
+route:
+  hostname: prod.ensah.local

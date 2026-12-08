@@ -1,0 +1,15 @@
+# Environment dev: 1 replica, 1Gi of storage
+api:
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+
+frontend:
+  replicas: 1
+
+postgres:
+  storage: 1Gi
+
+route:
+  hostname: dev.ensah.local

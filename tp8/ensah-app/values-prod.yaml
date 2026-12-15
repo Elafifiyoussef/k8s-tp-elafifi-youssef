@@ -1,5 +1,8 @@
 # Environment prod: 3 replicas, 5Gi of storage, higher limits
 api:
+  image:
+    repository: ghcr.io/elafifiyoussef/ensah-api
+    tag: 31034f23ab7770768cee49f54efefdee8193886c
   replicas: 3
   resources:
     requests: { cpu: 200m, memory: 256Mi }

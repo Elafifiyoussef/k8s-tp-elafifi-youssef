@@ -3,17 +3,14 @@
 api:
   image:
     repository: ghcr.io/elafifiyoussef/ensah-api
-    tag: bootstrap
+    tag: a8232ed122e2f06b74744bdbb5581601a30d3f75
   replicas: 1
   resources:
-    requests: { cpu: 100m, memory: 128Mi }
-    limits: { cpu: 500m, memory: 256Mi }
-
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 256Mi}
 frontend:
   replicas: 1
-
 postgres:
   storage: 1Gi
-
 route:
   hostname: dev.ensah.local

@@ -12,7 +12,7 @@ def db():
 
 @app.get("/api/health")
 def health():
-    return "broken"
+    return "ok"
 
 @app.get("/api/visites")
 def visites():

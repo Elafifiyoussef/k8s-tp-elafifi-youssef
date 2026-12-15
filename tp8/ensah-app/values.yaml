@@ -1,0 +1,23 @@
+# Default values for ensah-app.
+# values-dev.yaml and values-prod.yaml (in tp7/) override them per environment.
+
+api:
+  image:
+    repository: ensah/api
+    tag: "1.0"
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+
+frontend:
+  replicas: 1
+
+postgres:
+  storage: 1Gi
+
+route:
+  # shared Gateway created by tp7/gateway.yaml
+  gateway: eg
+  gatewayNamespace: dev
+  hostname: dev.ensah.local

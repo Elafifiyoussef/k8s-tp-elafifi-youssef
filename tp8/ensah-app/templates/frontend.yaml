@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-frontend-html
+data:
+  index.html: |
+    <!doctype html>
+    <html lang="fr">
+    <head><meta charset="utf-8"><title>TP 7</title></head>
+    <body>
+      <h1>Application 3-tiers ({{ .Release.Name }})</h1>
+      <pre id="out">Chargement...</pre>
+      <script>
+        const out = document.getElementById('out');
+        fetch('/api/visites')
+          .then(r => r.json())
+          .then(d => out.textContent = `Pod : ${d.pod}\nVisites : ${d.visites}`)
+          .catch(e => out.textContent = 'Erreur : ' + e.message);
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-frontend
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels: { app: frontend, release: {{ .Release.Name }} }
+  template:
+    metadata:
+      labels: { app: frontend, release: {{ .Release.Name }} }
+    spec:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }   # required by PSA "restricted"
+      containers:
+        - name: nginx
+          # nginx:alpine runs as root on port 80, which "restricted" refuses;
+          # this official image runs as uid 101 and listens on 8080
+          image: nginxinc/nginx-unprivileged:alpine
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap: { name: {{ .Release.Name }}-frontend-html }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-frontend
+spec:
+  selector: { app: frontend, release: {{ .Release.Name }} }
+  ports:
+    - port: 80             # unchanged, so the HTTPRoute still uses 80
+      targetPort: 8080

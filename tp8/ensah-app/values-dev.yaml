@@ -3,7 +3,7 @@
 api:
   image:
     repository: ghcr.io/elafifiyoussef/ensah-api
-    tag: a8232ed122e2f06b74744bdbb5581601a30d3f75
+    tag: b2d955adc467158f1317d379cff6ded677af25f7
   replicas: 1
   resources:
     requests: {cpu: 100m, memory: 128Mi}

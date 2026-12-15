@@ -13,6 +13,7 @@ Comptes rendus des TP Kubernetes du module **Virtualisation, Cloud & DevOps**
 | TP 5 | Configuration et données persistantes : Namespaces, ConfigMap, Secret, PVC, StatefulSet | [`tp5/`](tp5/) |
 | TP 6 | Application 3-tiers prête pour la production : sondes, ressources, Gateway API, HPA, canary | [`tp6/`](tp6/) |
 | TP 7 | Packaging Helm et sécurité : chart par environnement, RBAC, Pod Security, NetworkPolicies | [`tp7/`](tp7/) |
+| TP 8 | CI/CD et GitOps : GitHub Actions, GHCR, Argo CD, promotion par pull request | [`tp8/`](tp8/) |
 
 ## TP 4 — Cluster kind
 
@@ -110,3 +111,24 @@ Gateway → frontend/API → PostgreSQL.
 | [`El Afifi Youssef - TP7 Kubernetes Helm et securite.pdf`](<tp7/El Afifi Youssef - TP7 Kubernetes Helm et securite.pdf>) | Compte rendu : sorties `auth can-i`, captures, réponses et défi |
 
 Le Secret `db-cred` de chaque namespace est créé à la main et n'est pas versionné.
+
+## TP 8 — CI/CD et GitOps
+
+Un `git push` sur le code de l'API lance GitHub Actions, qui teste l'API,
+construit l'image, la publie sur GHCR (`ghcr.io/elafifiyoussef/ensah-api`,
+paquet public, tag = SHA du commit) et inscrit le nouveau tag dans
+`values-dev.yaml`. Argo CD, installé dans le cluster, synchronise `dev`
+automatiquement ; `prod` est synchronisé à la main après une pull request de
+promotion.
+
+| Fichier | Description |
+|---------|-------------|
+| [`.github/workflows/ci-tp8.yaml`](.github/workflows/ci-tp8.yaml) | Workflow `ci-api` : job `test` (pytest), puis `build-push` vers GHCR et mise à jour du tag par le bot |
+| [`api/`](tp8/api/) | API Flask du TP 6, test de `/api/health` et Dockerfile |
+| [`ensah-app/`](tp8/ensah-app/) | Chart Helm du TP 7 avec `values-dev.yaml` (tag réécrit par la CI) et `values-prod.yaml` (tag promu par pull request) |
+| [`argocd/app-dev.yaml`](tp8/argocd/app-dev.yaml) | Application `ensah-app-dev` : synchronisation automatique, `prune` et `selfHeal` |
+| [`argocd/app-prod.yaml`](tp8/argocd/app-prod.yaml) | Défi : Application `ensah-app-prod` sans synchronisation automatique |
+| [`El Afifi Youssef - TP8 Kubernetes CICD et GitOps.pdf`](<tp8/El Afifi Youssef - TP8 Kubernetes CICD et GitOps.pdf>) | Compte rendu : pipeline, quatre scénarios Argo CD, défi et réponses |
+
+Aucun identifiant du cluster n'est stocké dans GitHub (modèle pull) ; le Secret
+`db-cred` est créé à la main et n'est pas versionné.
